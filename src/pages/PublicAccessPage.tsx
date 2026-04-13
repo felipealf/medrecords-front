@@ -19,6 +19,15 @@ type PublicProfile = {
   notes: string | null;
 };
 
+function formatSexLabel(value: string) {
+  const normalized = value.toLowerCase();
+  if (normalized === "male") return "Masculino";
+  if (normalized === "female") return "Feminino";
+  if (normalized === "other") return "Outro";
+  if (normalized === "prefer_not_to_say") return "Prefiro nao informar";
+  return value;
+}
+
 export function PublicAccessPage() {
   const { slug } = useParams();
   const [password, setPassword] = useState("");
@@ -63,7 +72,7 @@ export function PublicAccessPage() {
           <h2>Dados clinicos</h2>
           <div className="info-grid">
             <p><strong>Nome:</strong> {profile.firstName} {profile.lastName}</p>
-            <p><strong>Sexo:</strong> {profile.sex}</p>
+            <p><strong>Sexo:</strong> {formatSexLabel(profile.sex)}</p>
             <p><strong>Tipo sanguineo:</strong> {profile.bloodType}</p>
             <p><strong>Contato de emergencia:</strong> {profile.emergencyContactName} ({profile.emergencyContactPhone})</p>
             <p><strong>Email emergencia:</strong> {profile.emergencyContactEmail || "-"}</p>
