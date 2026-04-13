@@ -48,7 +48,9 @@ export function DashboardPage() {
   const [publicUrl, setPublicUrl] = useState("");
   const [slug, setSlug] = useState("");
   const [qrSvg, setQrSvg] = useState("");
+  const [qrPngDataUrl, setQrPngDataUrl] = useState("");
   const [printQr, setPrintQr] = useState("");
+  const [printQrPngDataUrl, setPrintQrPngDataUrl] = useState("");
   const [printPasswordCard, setPrintPasswordCard] = useState<{ publicUrl: string; publicPassword: string } | null>(null);
 
   const headers = useMemo(() => (tokens ? authHeader(tokens.accessToken) : undefined), [tokens]);
@@ -88,6 +90,9 @@ export function DashboardPage() {
 
         if (qrResponse?.data?.qrSvg) {
           setQrSvg(qrResponse.data.qrSvg);
+        }
+        if (qrResponse?.data?.qrPngDataUrl) {
+          setQrPngDataUrl(qrResponse.data.qrPngDataUrl);
         }
       } catch (err: unknown) {
         if (axios.isAxiosError(err) && err.response?.status === 401) {
@@ -136,6 +141,7 @@ export function DashboardPage() {
       setSlug(linkResponse.data.slug);
       setPublicEnabled(linkResponse.data.enabled);
       setQrSvg(qrResponse.data.qrSvg);
+      setQrPngDataUrl(qrResponse.data.qrPngDataUrl ?? "");
       setPublicPassword("");
       setMessage("Senha de acesso publico atualizada.");
     } catch (err: unknown) {
@@ -161,6 +167,7 @@ export function DashboardPage() {
     try {
       const response = await api.get("/public/print/qr", { headers });
       setPrintQr(response.data.qrSvg);
+      setPrintQrPngDataUrl(response.data.qrPngDataUrl ?? "");
       setMessage("Payload de impressao do QR gerado.");
     } catch (err: unknown) {
       setError(getApiErrorMessage(err, "Erro ao gerar impressao de QR."));
@@ -250,7 +257,8 @@ export function DashboardPage() {
         <div className="public-block">
           <p><strong>Slug:</strong> {slug || "-"}</p>
           <p><strong>Link publico:</strong> {publicUrl || "Configure a senha publica para gerar link."}</p>
-          {qrSvg ? <div className="qr-box" dangerouslySetInnerHTML={{ __html: qrSvg }} /> : null}
+          {qrPngDataUrl ? <img className="qr-box" src={qrPngDataUrl} alt="QR code" /> : null}
+          {!qrPngDataUrl && qrSvg ? <div className="qr-box" dangerouslySetInnerHTML={{ __html: qrSvg }} /> : null}
         </div>
 
         <div className="actions-row">
@@ -266,10 +274,11 @@ export function DashboardPage() {
           </div>
         </div>
 
-        {printQr ? (
+        {(printQrPngDataUrl || printQr) ? (
           <div className="print-card">
             <h3>Impressao do QR</h3>
-            <div dangerouslySetInnerHTML={{ __html: printQr }} />
+            {printQrPngDataUrl ? <img className="qr-box" src={printQrPngDataUrl} alt="QR para impressao" /> : null}
+            {!printQrPngDataUrl && printQr ? <div dangerouslySetInnerHTML={{ __html: printQr }} /> : null}
           </div>
         ) : null}
 
